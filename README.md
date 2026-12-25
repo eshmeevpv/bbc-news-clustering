@@ -1,29 +1,29 @@
-# Тематическое моделирование и классификация новостей BBC
+# Topic modeling and classification of BBC news articles
 
-[Ноутбук о текстах](bbc-news.ipynb) · [Полная практическая работа](homework-practice-10-unsupervised1.ipynb)
+[Text experiments](bbc-news.ipynb) · [Full coursework notebook](homework-practice-10-unsupervised1.ipynb)
 
-Мне было интересно, насколько хорошо можно определить рубрику статьи, если вместо всех слов оставить только несколько чисел, характеризующих её тематику. Для этого я взял [BBC News Archive](https://www.kaggle.com/datasets/hgultekin/bbcnewsarchive) за 2004–2005 годы и сравнил три способа представить текст.
+How much information about an article's editorial category survives when the text is reduced to a small set of topic probabilities? This experiment compares three representations of articles from the [BBC News Archive](https://www.kaggle.com/datasets/hgultekin/bbcnewsarchive) for 2004–2005.
 
-Для каждой статьи я объединил заголовок и основной текст, привёл слова к нижнему регистру, выполнил лемматизацию и убрал стоп-слова с помощью NLTK. Дальше во всех трёх случаях обучал логистическую регрессию. Менялись признаки, по которым она определяла рубрику.
+Each article combines its headline and body. The preprocessing pipeline lowercases and tokenizes the text, lemmatizes words and removes stop words using NLTK. The classifier stays the same throughout the comparison. Logistic regression takes either TF-IDF weights, topic probabilities from latent Dirichlet allocation (LDA), or distances to K-means centroids.
 
-## Насколько важна разметка
+## How much does the classifier gain from labeled data?
 
-Я отложил 20% статей для теста, сохранив пропорции рубрик. В первом эксперименте использовал все обучающие метки. Во втором разделил оставшиеся статьи на три части. На 5% обучал классификатор, ещё 65% использовал без меток для построения признаков, а на 30% подбирал гиперпараметры.
+A stratified split reserved 20% of the articles for testing. In the first experiment, the classifier used labels for all remaining articles. In the second, only 5% of the remaining articles supplied labels for fitting the classifier. Another 65% contributed unlabeled text to the feature representations, and the final 30% formed the validation set for hyperparameter selection.
 
-| Признаки | Точность на тесте при полной разметке | При 5% меток для обучения |
+| Features | Test accuracy with all training labels | Test accuracy with 5% of training labels |
 | --- | ---: | ---: |
-| Веса слов TF-IDF | 98,88% | 93,03% |
-| Вероятности тем LDA | 96,40% | 91,91% |
-| Расстояния до центров K-means | 84,49% | 77,98% |
+| TF-IDF weights | 98.88% | 93.03% |
+| LDA topic probabilities | 96.40% | 91.91% |
+| Distances to K-means centroids | 84.49% | 77.98% |
 
-В обоих экспериментах лучший результат дали признаки TF-IDF. При этом с уменьшением числа размеченных статей разница между TF-IDF и LDA сократилась с 2,48 до 1,12 процентного пункта. Во втором эксперименте я дополнительно подбирал гиперпараметры, поэтому на разницу между столбцами повлиял и способ настройки моделей.
+TF-IDF achieved the highest accuracy in both experiments. Its lead over LDA narrowed from **2.48 to 1.12 percentage points** when fewer labels were available. The second experiment also introduced hyperparameter tuning, so the change in accuracy reflects both the labeling budget and the training procedure.
 
-## Насколько кластеры совпали с рубриками
+## How closely did the clusters match the BBC categories?
 
-В задании 5 я сравнил разбиения статей с редакционными рубриками BBC. Число кластеров задал равным числу рубрик. На всей коллекции по метрике B-Cubed F1 получилось **0,744 у K-means** и **0,683 у спектральной кластеризации**. В задании 6 я повторно обучал модели для сравнения с автоэнкодером, поэтому там приведены результаты другого запуска.
+Task 5 set the number of clusters equal to the number of editorial categories and compared the assignments with the BBC labels across the full corpus. On TF-IDF vectors, K-means scored **0.744 B-Cubed F1** and spectral clustering scored **0.683**. Task 6 fitted both models again for a comparison with an autoencoder, which accounts for the different scores in that section.
 
-## Материалы
+## Materials
 
-Это практическая работа № 10 курса «Машинное обучение» ФКН ВШЭ. В короткой версии я собрал разделы о текстах, сохранил численные результаты и убрал изображения облаков слов. Код для их построения остался. В полной версии есть также кластеризация остановок Москвы и все графики. Личный бонус в конце задания в публикацию не включён.
+This study forms part of Assignment 10 of the *Machine Learning* course at HSE University's Faculty of Computer Science. The shorter notebook retains the numerical results and the code that generates word clouds. The full notebook includes the plots and a separate study of bus stops in Moscow. The published version omits a personal reflection unrelated to the experiments.
 
-Для работы с текстами укажите путь к `bbc-news-data.csv` в начале второй части. Основные библиотеки — pandas, NumPy, scikit-learn, NLTK, WordCloud и Matplotlib. Для эксперимента с автоэнкодером также понадобятся TensorFlow и UMAP. Данные для первой части с остановками при запуске короткой версии не нужны.
+The text sections use `bbc-news-data.csv`, whose path appears at the start of Part 2. The main dependencies are pandas, NumPy, scikit-learn, NLTK, WordCloud and Matplotlib. The autoencoder experiment also uses TensorFlow and UMAP. The shorter notebook runs independently of the transport dataset.
